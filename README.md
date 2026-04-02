@@ -1,36 +1,77 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TweetLore
 
-## Getting Started
+Semantic search for your Twitter/X archive. Find tweets by meaning, not just keywords.
 
-First, run the development server:
+TweetLore ingests your official Twitter data export, generates AI embeddings for every tweet, and gives you a fast, private search interface — all running locally with zero API keys and zero external services.
+
+## Features
+
+### Semantic Search
+Search by concept, not just exact words. Query "projects I built" and find tweets about launching, shipping, and building — even if they never use those exact words. Powered by the `all-MiniLM-L6-v2` sentence transformer running directly in your browser via WebAssembly.
+
+### Three Search Modes
+- **Hybrid** (default) — combines keyword and semantic results for the best coverage
+- **Semantic** — AI-powered meaning-based search, great for exploratory queries like "career milestones" or "things I'm passionate about"
+- **Keyword** — traditional fuzzy text matching via Fuse.js, ideal when you remember a specific name or term
+
+### Filters and Sorting
+- Filter by year range (e.g., 2015–2020)
+- Filter to tweets with media only
+- Sort by relevance, date, or most liked
+
+### Media Support
+View images and videos from your archive inline. Click to expand in a full-screen modal.
+
+### Retweet Deprioritization
+Your own tweets rank higher than retweets, so searches like "things I said about AI" surface your original thoughts first.
+
+### Fully Private
+All data stays on your machine. The AI model runs in your browser. No data is sent to any server.
+
+### Static Deployment
+Builds to a fully static site — deploy to Vercel, Netlify, GitHub Pages, or serve from any folder.
+
+## Quick Start
 
 ```bash
+# 1. Install dependencies
+npm install
+
+# 2. Point to your Twitter archive and run ingestion
+#    (downloads the AI model on first run, ~2-5 min)
+export ARCHIVE_PATH=/path/to/your/twitter-archive/data
+npm run ingest
+
+# 3. Start the app
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to search your archive.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How It Works
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Ingestion** (`npm run ingest`) — parses your Twitter archive's `tweets.js`, cleans tweet text (expands shortened URLs, strips media links), and generates a 384-dimensional embedding for each tweet using `all-MiniLM-L6-v2`. Outputs:
+   - `public/data/tweets.json` — tweet metadata
+   - `public/data/embeddings.bin` — Float16 embedding vectors (~3 MB for 4K tweets)
+   - `public/data/meta.json` — profile info and archive stats
 
-## Learn More
+2. **Runtime** — the browser loads the same AI model in a Web Worker (cached in IndexedDB after first visit), embeds your search query, and computes cosine similarity against all pre-computed tweet vectors. For ~4K tweets this takes <10ms.
 
-To learn more about Next.js, take a look at the following resources:
+## Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Next.js** (static export) — framework and UI
+- **@huggingface/transformers** — sentence embeddings in Node.js (build) and browser (search)
+- **Fuse.js** — fuzzy keyword search fallback
+- **Tailwind CSS** — styling
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Build for Production
 
-## Deploy on Vercel
+```bash
+npm run build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The static site is output to `out/` — serve it with any static file server.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT

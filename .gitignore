@@ -36,6 +36,11 @@ yarn-error.log*
 # vercel
 .vercel
 
+# twitter archive data (personal)
+/public/data/
+/public/media/
+/twitter-*/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
